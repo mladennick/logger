@@ -1,0 +1,25 @@
+# Cartelle di Visual Studio
+.vs/
+out/
+
+# Cartelle di build standard di CMake
+build/
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+Makefile
+cmake_install.cmake
+
+# File compilati e binari (non vogliamo pushare gli eseguibili!)
+*.exe
+*.dll
+*.lib
+*.pdb
+*.obj
+*.o
+*.a
+*.ilk
+
+# Roba temporanea di sistema
+.DS_Store
+Thumbs.db
