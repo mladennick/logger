@@ -10,10 +10,15 @@ CMakeScripts/
 Makefile
 cmake_install.cmake
 
-# File compilati e binari (non vogliamo pushare gli eseguibili!)
+# File compilati e binari 
 *.exe
 *.dll
+
+
 *.lib
+!logger.lib/
+
+
 *.pdb
 *.obj
 *.o
