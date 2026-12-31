@@ -15,6 +15,8 @@ public:
 	std::string getFileName() const;
 	std::string getFunctionName() const;
 	std::string getTimestamp() const;
+	// Riga completa: "[data] [livello] [file:funzione:riga] messaggio". Senza posizione se la riga è 0.
+	std::string text() const;
 private:
 	std::string _message;
 	LogLevel::Level _level;

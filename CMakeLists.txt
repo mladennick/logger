@@ -8,7 +8,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_subdirectory(logger.lib)
-add_subdirectory(logger.demo)
 
-enable_testing()
-add_subdirectory(logger.tests)
+# Demo e test solo quando si compila il logger da solo, non dentro un altro progetto.
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    add_subdirectory(logger.demo)
+    enable_testing()
+    add_subdirectory(logger.tests)
+endif()

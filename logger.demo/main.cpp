@@ -90,7 +90,6 @@ int main() {
     // Properly shutdown the logger (waits for all logs to be processed)
     Logger::shutdown();
     
-    std::filesystem::path absPath = std::filesystem::absolute("logs/demo.log");
     std::cout << "Logger shutdown complete." << std::endl;
     std::cout << "Check the log file at: " << absPath.string() << std::endl;
     

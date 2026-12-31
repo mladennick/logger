@@ -8,6 +8,7 @@
 #include <queue>
 #include <string>
 #include <thread>
+#include <vector>
 #include <source_location>
 #include <iostream>
 #include <sstream>
@@ -48,7 +49,7 @@ public:
         else {
             // Format with arguments
             try {
-                formatted = std::vformat(formatStr, std::make_format_args(std::forward<Args>(args)...));
+                formatted = std::vformat(formatStr, std::make_format_args(args...));
             }
             catch (const std::format_error& ex) {
                 // Fallback: use format string with error message
@@ -81,17 +82,18 @@ private:
     static std::string extractFileName(const char* path);
 
     static std::unique_ptr<Logger> _instance;
-    static std::once_flag _initFlag;  
+    static std::mutex _initMutex;
 
 
     std::atomic<bool> _acceptingLogs;
 
-    std::thread _worker;
     SafeQueue<std::shared_ptr<Log>> _queueMessage;
 
     std::mutex _sinksMutex;                                    // protects sink vectors
     std::vector<std::shared_ptr<ISink>> _sinks;              // sync sinks
     std::vector<std::unique_ptr<SinkWorker>> _asyncSinks;    // async sinks
+
+    std::thread _worker; // per ultimo: parte quando gli altri campi sono pronti
 };
 
 

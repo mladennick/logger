@@ -52,15 +52,7 @@ void FileSink::flush(const std::shared_ptr<Log>& log) {
     }
 
     try {
-        std::string finalMsg = std::format(
-            "[{}] [{}] [{}:{}:{}] {}",
-            log->getTimestamp(),
-            LogLevel::toString(log->getLevel()),
-            log->getFileName(),
-            log->getFunctionName(),
-            log->getLine(),
-            log->getMessage()
-        );
+        std::string finalMsg = log->text();
 
         {
             std::lock_guard<std::mutex> lock(_mutex);

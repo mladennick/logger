@@ -3,6 +3,7 @@
 #include "ISink.h"
 #include "utils/SafeQueue.h"
 #include <thread>
+#include <vector>
 #include <memory>
 
 // Wrapper that runs a sink in its own worker thread
@@ -24,10 +25,11 @@ private:
 
     std::shared_ptr<ISink> _sink;
     SafeQueue<std::shared_ptr<Log>> _queue;
-    std::thread _thread;
 
     // Variables for batching 
     size_t _batchSize;
     std::vector<std::shared_ptr<Log>> _batch;
     bool _isOpen;  // Track if sink is currently open
+
+    std::thread _thread; // per ultimo: parte quando gli altri campi sono pronti
 };

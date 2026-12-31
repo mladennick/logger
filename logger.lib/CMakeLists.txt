@@ -10,6 +10,8 @@ add_library(logger STATIC
     src/sink/FileSystemHelper.cpp
 )
 
+add_library(logger::logger ALIAS logger)
+
 target_include_directories(logger PUBLIC 
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )

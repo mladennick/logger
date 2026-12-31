@@ -5,10 +5,9 @@
 SinkWorker::SinkWorker(std::shared_ptr<ISink> sink, size_t batchSize)
     : _sink(std::move(sink)),
     _batchSize(batchSize),
-    _thread([this] { run(); }),
-    _isOpen(false)
+    _isOpen(false),
+    _thread([this] { run(); })
 {
-    _batch.reserve(_batchSize > 1 ? _batchSize : 1);
 }
 
 SinkWorker::~SinkWorker() {

@@ -1,5 +1,7 @@
 #include "Log.h"
 
+#include <format>
+
 
 Log::Log(LogLevel::Level level, std::string message, int line, std::string functionName, std::string  fileName, std::string timestamp)
 
@@ -37,4 +39,10 @@ std::string Log::getFunctionName() const
 std::string Log::getTimestamp() const
 {
 	return _timestamp;
+}
+
+std::string Log::text() const
+{
+	const std::string where = _line > 0 ? std::format(" [{}:{}:{}]", _fileName, _functionName, _line) : "";
+	return std::format("[{}] [{}]{} {}", _timestamp, LogLevel::toString(_level), where, _message);
 }

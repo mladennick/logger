@@ -1,7 +1,7 @@
 #include "Logger.h"
 
 std::unique_ptr<Logger> Logger::_instance = nullptr;
-std::once_flag Logger::_initFlag;
+std::mutex Logger::_initMutex;
 
 
 Logger::Logger()
@@ -40,9 +40,11 @@ Logger::~Logger() {
 }
 
 void Logger::init() {
-    std::call_once(_initFlag, [] {
+    // Dopo uno shutdown si può ripartire.
+    std::lock_guard<std::mutex> lock(_initMutex);
+    if (!_instance) {
         _instance.reset(new Logger());
-        });
+    }
 }
 
 
@@ -118,47 +120,32 @@ void Logger::run() {
     std::vector<std::shared_ptr<Log>> batch;
     batch.reserve(64);
 
-    while (true) {
+    // Il segnale di chiusura può arrivare in mezzo a un gruppo: si finisce la coda e poi si esce.
+    bool stop = false;
+    while (!stop) {
         std::shared_ptr<Log> logObj;
-
-        // Wait for at least one log
         _queueMessage.waitAndPop(logObj);
 
-        if (!logObj) {
-            // Shutdown: process remaining logs in the queue
-            while (_queueMessage.tryPop(logObj)) {
-                if (!logObj) continue; // ignore extra nullptrs
-                processLog(logObj);
-            }
-            break; // exit worker
-        }
-
-        // Start batch with first log
         batch.clear();
-        batch.push_back(logObj);
+        do {
+            if (logObj) {
+                batch.push_back(std::move(logObj));
+            }
+            else {
+                stop = true;
+            }
+        } while (_queueMessage.tryPop(logObj));
 
-        // Pull all available logs without blocking
-        while (_queueMessage.tryPop(logObj)) {
-            if (!logObj) continue; // ignore nullptrs mid-batch
-            batch.push_back(logObj);
-        }
-
-        // Process batch immediately
         for (auto& entry : batch) {
             processLog(entry);
         }
     }
 }
 
-
-
-
-
 void Logger::processLog(const std::shared_ptr<Log>& logObj) {
     try {
         // Create local copies of sink vectors while holding lock
         std::vector<std::shared_ptr<ISink>> syncSinks;
-        std::vector<std::unique_ptr<SinkWorker>> asyncSinks;
         
         {
             std::lock_guard<std::mutex> lock(_sinksMutex);
