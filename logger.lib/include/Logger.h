@@ -59,6 +59,13 @@ public:
         
         instance().logfInternal(level, location, formatted);
     }
+
+    // Una riga già pronta con la sua etichetta: un sottosistema, una macchina, una richiesta.
+    static void logTagged(std::string tag, const std::source_location& location,
+        LogLevel::Level level, const std::string& message)
+    {
+        instance().logfInternal(level, location, message, std::move(tag));
+    }
     
   
     void addSink(std::shared_ptr<ISink> sink, bool async, size_t batchSize);
@@ -72,7 +79,8 @@ private:
 
     void logfInternal(LogLevel::Level level,
         const std::source_location& location,
-        const std::string& formattedMessage);
+        const std::string& formattedMessage,
+        std::string tag = {});
 
 
     void run();

@@ -85,7 +85,8 @@ Logger& Logger::instance() {
 
 void Logger::logfInternal(LogLevel::Level level, 
                             const std::source_location& location, 
-                            const std::string& formatted) 
+                            const std::string& formatted,
+                            std::string tag)
 {
     if (!_acceptingLogs.load(std::memory_order_relaxed)) {
         return; // ignore logs after destruction starts
@@ -95,7 +96,7 @@ void Logger::logfInternal(LogLevel::Level level,
     std::string fileName = extractFileName(location.file_name());
     std::string functionName = extractSimpleFunctionName(location.function_name());
     std::string ts = LocalTimestamp::instance().now();
-    std::shared_ptr<Log> logObj = std::make_shared<Log>(level, std::move(formatted), line, std::move(functionName), std::move(fileName), std::move(ts));
+    std::shared_ptr<Log> logObj = std::make_shared<Log>(level, std::move(formatted), line, std::move(functionName), std::move(fileName), std::move(ts), std::move(tag));
     _queueMessage.push(logObj);
 }
 

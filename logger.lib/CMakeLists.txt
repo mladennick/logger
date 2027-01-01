@@ -6,6 +6,7 @@ add_library(logger STATIC
     src/utils/LocalTimestamp.cpp
     src/sink/ConsoleSink.cpp
     src/sink/FileSink.cpp
+    src/sink/DailyFileSink.cpp
     src/sink/SinkWorker.cpp
     src/sink/FileSystemHelper.cpp
 )

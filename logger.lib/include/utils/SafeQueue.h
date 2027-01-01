@@ -37,7 +37,7 @@ public:
         return true;
     }
 
-    // Blocking pop — event-driven style
+    // Blocking pop - event-driven style
     void waitAndPop(T& item) {
         std::unique_lock<std::mutex> lock(_mutex);
         _condition.wait(lock, [this] { return !_queue.empty(); });

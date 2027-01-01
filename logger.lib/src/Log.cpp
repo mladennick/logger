@@ -3,9 +3,9 @@
 #include <format>
 
 
-Log::Log(LogLevel::Level level, std::string message, int line, std::string functionName, std::string  fileName, std::string timestamp)
+Log::Log(LogLevel::Level level, std::string message, int line, std::string functionName, std::string  fileName, std::string timestamp, std::string tag)
 
-	: _level(level), _message(std::move(message)), _line(line), _functionName(std::move(functionName)), _fileName(std::move(fileName)), _timestamp(std::move(timestamp))
+	: _level(level), _message(std::move(message)), _line(line), _functionName(std::move(functionName)), _fileName(std::move(fileName)), _timestamp(std::move(timestamp)), _tag(std::move(tag))
 {}
 
 
@@ -41,8 +41,14 @@ std::string Log::getTimestamp() const
 	return _timestamp;
 }
 
+const std::string& Log::getTag() const
+{
+	return _tag;
+}
+
 std::string Log::text() const
 {
 	const std::string where = _line > 0 ? std::format(" [{}:{}:{}]", _fileName, _functionName, _line) : "";
-	return std::format("[{}] [{}]{} {}", _timestamp, LogLevel::toString(_level), where, _message);
+	const std::string tag = _tag.empty() ? "" : std::format(" [{}]", _tag);
+	return std::format("[{}] [{}]{}{} {}", _timestamp, LogLevel::toString(_level), where, tag, _message);
 }
